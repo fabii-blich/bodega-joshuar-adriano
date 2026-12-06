@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BODEGA | Joshuar y Adriano - Despensa Peruana</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- MODAL DE REGISTRO DE CLIENTE ANTES DE ENTRAR -->
+    <div class="register-backdrop" id="registerModal">
+        <div class="register-card">
+            <div class="register-header">
+                <div class="register-logo-icon"><i class="fas fa-shopping-basket"></i></div>
+                <h2>Bienvenido a BODEGA</h2>
+                <span class="register-brand-sub">Joshuar y Adriano</span>
+                <p>Regístrate para personalizar tus pedidos, emitir tu boleta y coordinar tu entrega rápida a domicilio.</p>
+            </div>
+
+            <form id="registerForm" class="register-form">
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="regNombres"><i class="fas fa-user"></i> Nombres *</label>
+                        <input type="text" id="regNombres" placeholder="Ej. Juan Carlos" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regApellidos"><i class="fas fa-user-tag"></i> Apellidos *</label>
+                        <input type="text" id="regApellidos" placeholder="Ej. Pérez Quispe" required>
+                    </div>
+                </div>
+
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label for="regTelefono"><i class="fab fa-whatsapp"></i> Celular / WhatsApp *</label>
+                        <input type="tel" id="regTelefono" placeholder="Ej. 987 654 321" maxlength="15" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regCorreo"><i class="fas fa-envelope"></i> Correo electrónico *</label>
+                        <input type="email" id="regCorreo" placeholder="Ej. correo@ejemplo.com" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="regDistrito"><i class="fas fa-map-signs"></i> Distrito / Zona *</label>
+                    <input type="text" id="regDistrito" placeholder="Ej. Cercado de Lima, San Juan de Lurigancho, Miraflores..." required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regDireccion"><i class="fas fa-map-marker-alt"></i> Dirección exacta y referencia *</label>
+                    <input type="text" id="regDireccion" placeholder="Ej. Av. Los Próceres 450, Dpto. 202 (Frente al parque)" required>
+                </div>
+
+                <button type="submit" class="register-submit-btn">
+                    <i class="fas fa-door-open"></i> Ingresar a la Bodega y Pedir
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL LOGIN DE ADMINISTRADOR -->
+    <div class="admin-login-backdrop hidden" id="adminLoginModal">
+        <div class="admin-login-card">
+            <button type="button" class="close-admin-login" onclick="cerrarLoginAdmin()">&times;</button>
+            <div class="admin-lock-icon"><i class="fas fa-user-shield"></i></div>
+            <h3>Acceso Administrador</h3>
+            <p>Panel exclusivo de gestión de <strong>BODEGA - Joshuar y Adriano</strong></p>
+            <form id="adminLoginForm">
+                <input type="password" id="adminPasswordInput" placeholder="Ingresa la clave (admin123)" required>
+                <button type="submit"><i class="fas fa-unlock-alt"></i> Ingresar al Panel</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PANEL COMPLETO DE ADMINISTRADOR -->
+    <div class="admin-panel-backdrop hidden" id="adminPanelModal">
+        <div class="admin-panel-container">
+            <div class="admin-topbar">
+                <div class="admin-brand">
+                    <div class="admin-badge-icon"><i class="fas fa-chart-line"></i></div>
+                    <div>
+                        <h2>Panel de Control Administrativo</h2>
+                        <span>BODEGA - Joshuar y Adriano • Auditoría, Ventas e Inventario</span>
+                    </div>
+                </div>
+                <div class="admin-topbar-actions">
+                    <button type="button" class="btn-admin-export" onclick="exportarReporteAdmin()">
+                        <i class="fas fa-file-download"></i> Exportar Resumen
+                    </button>
+                    <button type="button" class="btn-admin-exit" onclick="cerrarPanelAdmin()">
+                        <i class="fas fa-sign-out-alt"></i> Volver a Tienda
+                    </button>
+                </div>
+            </div>
+
+            <!-- TARJETAS KPI PRINCIPALES -->
+            <div class="admin-kpi-grid">
+                <div class="kpi-card kpi-sales">
+                    <div class="kpi-icon"><i class="fas fa-coins"></i></div>
+                    <div>
+                        <span>Ventas Totales (Cantidad Gastada)</span>
+                        <strong id="kpiTotalVentas">S/ 0.00</strong>
+                    </div>
+                </div>
+                <div class="kpi-card kpi-profit">
+                    <div class="kpi-icon"><i class="fas fa-hand-holding-usd"></i></div>
+                    <div>
+                        <span>Ganancia Neta Estimada (~28%)</span>
+                        <strong id="kpiGananciaNeta">S/ 0.00</strong>
+                    </div>
+                </div>
+                <div class="kpi-card kpi-orders">
+                    <div class="kpi-icon"><i class="fas fa-shopping-bag"></i></div>
+                    <div>
+                        <span>Pedidos y Boletas</span>
+                        <strong id="kpiTotalPedidos">0 pedidos</strong>
+                    </div>
+                </div>
+                <div class="kpi-card kpi-credit">
+                    <div class="kpi-icon"><i class="fas fa-credit-card"></i></div>
+                    <div>
+                        <span>Crédito Utilizado / Límite Global</span>
+                        <strong id="kpiCreditoGlobal">S/ 0.00 / S/ 500.00</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PESTAÑAS DE NAVEGACIÓN DEL ADMINISTRADOR -->
+            <div class="admin-tabs">
+                <button class="admin-tab-btn active" onclick="cambiarTabAdmin('pedidos', this)">
+                    <i class="fas fa-clipboard-list"></i> Gestión de Pedidos y Compras
+                </button>
+                <button class="admin-tab-btn" onclick="cambiarTabAdmin('top', this)">
+                    <i class="fas fa-trophy"></i> Top Productos
+                </button>
+                <button class="admin-tab-btn" onclick="cambiarTabAdmin('hueso', this)">
+                    <i class="fas fa-bone"></i> Productos "Hueso" (Sin Rotación)
+                </button>
+                <button class="admin-tab-btn" onclick="cambiarTabAdmin('comprobantes', this)">
+                    <i class="fas fa-file-invoice-dollar"></i> Boletas y Facturas
+                </button>
+                <button class="admin-tab-btn" onclick="cambiarTabAdmin('credito', this)">
+                    <i class="fas fa-user-check"></i> Límite de Crédito
+                </button>
+            </div>
+
+            <!-- CONTENIDO DE PESTAÑAS -->
+            <div class="admin-body">
+
+                <!-- TAB 1: GESTIÓN DE PEDIDOS Y REGISTRO DE COMPRAS -->
+                <div class="admin-tab-content active" id="tab-pedidos">
+                    <div class="admin-section-header">
+                        <h3><i class="fas fa-boxes"></i> Registro Detallado de Compras y Gestión de Pedidos</h3>
+                        <p>Visualiza qué se compra, qué usuario lo compró, el monto gastado, la ganancia neta por pedido y cambia el estado de entrega.</p>
+                    </div>
+                    <div class="admin-table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Boleta / Fecha</th>
+                                    <th>Usuario / Cliente</th>
+                                    <th>Productos Comprados</th>
+                                    <th>Total Gastado</th>
+                                    <th>Ganancia Est.</th>
+                                    <th>Pago</th>
+                                    <th>Estado Pedido</th>
+                                    <th>Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminPedidosBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 2: TOP PRODUCTOS -->
+                <div class="admin-tab-content" id="tab-top">
+                    <div class="admin-section-header">
+                        <h3><i class="fas fa-fire"></i> Ranking de Top Productos Más Vendidos</h3>
+                        <p>Productos con mayor demanda, unidades vendidas e ingresos generados.</p>
+                    </div>
+                    <div class="admin-table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Puesto</th>
+                                    <th>Producto</th>
+                                    <th>Categoría</th>
+                                    <th>Cant. Vendida</th>
+                                    <th>Ingresos Generados</th>
+                                    <th>Ganancia Neta Est.</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminTopBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 3: REPORTE DE PRODUCTOS HUESO -->
+                <div class="admin-tab-content" id="tab-hueso">
+                    <div class="admin-section-header">
+                        <h3><i class="fas fa-exclamation-triangle" style="color:#d97706;"></i> Reporte de Productos "Hueso" (Baja o Nula Rotación)</h3>
+                        <p>Artículos del catálogo que aún no registran ventas (0 unidades vendidas) y requieren promoción, combo o descuento.</p>
+                    </div>
+                    <div class="hueso-summary-bar" id="huesoSummaryBar"></div>
+                    <div class="admin-table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Producto Sin Movimiento</th>
+                                    <th>Categoría</th>
+                                    <th>Precio Venta</th>
+                                    <th>Ventas Registradas</th>
+                                    <th>Sugerencia Comercial</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminHuesoBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 4: REGISTRO DE FACTURAS Y BOLETAS DE COMPRA -->
+                <div class="admin-tab-content" id="tab-comprobantes">
+                    <div class="admin-section-header">
+                        <h3><i class="fas fa-file-invoice"></i> Registro de Facturas y Boletas de Compra</h3>
+                        <p>Control de boletas electrónicas emitidas a clientes y facturas de compras a proveedores.</p>
+                    </div>
+
+                    <!-- Formulario para registrar factura de compra a proveedor -->
+                    <form id="facturaCompraForm" class="admin-inline-form">
+                        <select id="docTipo" required>
+                            <option value="Factura Proveedor">Factura de Compra (Proveedor)</option>
+                            <option value="Boleta Compra">Boleta de Compra (Insumos)</option>
+                        </select>
+                        <input type="text" id="docSerie" placeholder="N° Serie (Ej. F001-00452)" required>
+                        <input type="text" id="docProveedor" placeholder="Proveedor / RUC" required>
+                        <input type="text" id="docDetalle" placeholder="Mercadería adquirida" required>
+                        <input type="number" id="docMonto" step="0.01" min="0.10" placeholder="Monto S/" required>
+                        <button type="submit"><i class="fas fa-plus"></i> Registrar Documento</button>
+                    </form>
+
+                    <div class="admin-table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Tipo Documento</th>
+                                    <th>N° Comprobante</th>
+                                    <th>Fecha</th>
+                                    <th>Titular / Proveedor</th>
+                                    <th>Detalle</th>
+                                    <th>Monto Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminComprobantesBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- TAB 5: LÍMITE DE CRÉDITO -->
+                <div class="admin-tab-content" id="tab-credito">
+                    <div class="admin-section-header">
+                        <h3><i class="fas fa-wallet"></i> Gestión de Límite de Crédito por Cliente (Fiado Controlado)</h3>
+                        <p>Define el tope máximo de crédito en Soles para tus clientes frecuentes y monitorea su deuda actual.</p>
+                    </div>
+                    <div class="admin-table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>Celular / Correo</th>
+                                    <th>Límite Asignado (S/)</th>
+                                    <th>Crédito Usado (Deuda)</th>
+                                    <th>Crédito Disponible</th>
+                                    <th>Actualizar Límite / Pago</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminCreditoBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE BOLETA DE COMPRA CONFIRMADA -->
+    <div class="receipt-backdrop hidden" id="receiptModal">
+        <div class="receipt-wrapper">
+            <div class="receipt-paper" id="receiptPrintable">
+                <div class="receipt-badge-ok">
+                    <i class="fas fa-check-circle"></i> ¡PEDIDO CONFIRMADO!
+                </div>
+
+                <div class="receipt-store-header">
+                    <div class="receipt-logo"><i class="fas fa-shopping-basket"></i></div>
+                    <h2>BODEGA</h2>
+                    <span class="receipt-sub">Joshuar y Adriano</span>
+                    <p>RUC: 20609874512 • Despensa y Abarrotes Peruanos</p>
+                    <p>Lima, Perú • Tel: +51 999 999 999</p>
+                </div>
+
+                <div class="receipt-doc-box">
+                    <strong>BOLETA DE VENTA ELECTRÓNICA</strong>
+                    <span id="boletaNumero">N° B001-000124</span>
+                </div>
+
+                <div class="receipt-meta">
+                    <div><strong>Fecha y Hora:</strong> <span id="boletaFecha">--/--/----</span></div>
+                    <div><strong>Cliente:</strong> <span id="boletaCliente">---</span></div>
+                    <div><strong>Celular:</strong> <span id="boletaTelefono">---</span></div>
+                    <div><strong>Correo:</strong> <span id="boletaCorreo">---</span></div>
+                    <div><strong>Entrega:</strong> <span id="boletaDireccion">---</span></div>
+                    <div><strong>Método de Pago:</strong> <span id="boletaPago">---</span></div>
+                </div>
+
+                <div class="receipt-divider"></div>
+
+                <table class="receipt-table">
+                    <thead>
+                        <tr>
+                            <th>Cant.</th>
+                            <th>Producto</th>
+                            <th style="text-align: right;">Importe</th>
+                        </tr>
+                    </thead>
+                    <tbody id="boletaItems"></tbody>
+                </table>
+
+                <div class="receipt-divider"></div>
+
+                <div class="receipt-totals">
+                    <div class="r-row">
+                        <span>Subtotal:</span>
+                        <span id="boletaSubtotal">S/ 0.00</span>
+                    </div>
+                    <div class="r-row">
+                        <span>Costo Delivery:</span>
+                        <span id="boletaDelivery">S/ 0.00</span>
+                    </div>
+                    <div class="r-row r-grand-total">
+                        <span>TOTAL PAGADO:</span>
+                        <span id="boletaTotal">S/ 0.00</span>
+                    </div>
+                </div>
+
+                <div class="receipt-footer-note">
+                    <p>¡Gracias por comprar en <strong>BODEGA - Joshuar y Adriano</strong>!</p>
+                    <small>Conserve esta boleta como comprobante de su pedido.</small>
+                </div>
+            </div>
+
+            <!-- BOTONES DE ACCIÓN DE LA BOLETA (NO SE IMPRIMEN) -->
+            <div class="receipt-actions no-print">
+                <button type="button" class="btn-receipt-wsp" onclick="compartirBoletaWhatsApp()">
+                    <i class="fab fa-whatsapp"></i> Compartir por WhatsApp
+                </button>
+                <button type="button" class="btn-receipt-print" onclick="imprimirBoleta()">
+                    <i class="fas fa-print"></i> Imprimir / Guardar PDF
+                </button>
+                <button type="button" class="btn-receipt-close" onclick="cerrarBoleta()">
+                    Seguir comprando
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DECORACIÓN LATERAL IZQUIERDA Y DERECHA -->
+    <div class="side-decor side-left" aria-hidden="true"></div>
+    <div class="side-decor side-right" aria-hidden="true"></div>
+
+    <!-- CINTA SUPERIOR DECORATIVA -->
+    <div class="top-promo-bar">
+        <span><i class="fas fa-truck"></i> Envío gratis por compras mayores a S/ 50</span>
+        <span>•</span>
+        <span><i class="fas fa-mobile-alt"></i> Aceptamos Yape, Plin, Tarjetas y Crédito</span>
+        <span>•</span>
+        <span><i class="fas fa-star"></i> Lo mejor de la despensa peruana</span>
+    </div>
+
+    <!-- ENCABEZADO -->
+    <header class="navbar">
+        <div class="logo" onclick="resetearFiltros()">
+            <div class="logo-icon-box"><i class="fas fa-shopping-basket"></i></div>
+            <div>
+                <span class="logo-title">BODEGA</span>
+                <span class="logo-subtitle">Joshuar y Adriano</span>
+            </div>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Buscar quinua, Sublime, Bolívar, ají amarillo, Sapolio...">
+            <i class="fas fa-search"></i>
+        </div>
+
+        <div class="nav-actions">
+            <button class="user-profile-btn" id="openRegisterBtn" onclick="abrirRegistro()" title="Editar mis datos de entrega">
+                <i class="fas fa-user-check"></i>
+                <span id="navUserName">Registrarse</span>
+            </button>
+
+            <button class="admin-nav-btn" onclick="abrirLoginAdmin()" title="Acceso exclusivo Administrador">
+                <i class="fas fa-user-shield"></i>
+                <span>Admin</span>
+            </button>
+
+            <button class="cart-btn" id="openCartBtn">
+                <i class="fas fa-shopping-cart"></i> Carrito
+                <span class="cart-badge" id="cartCount">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- PORTADA CON CARRUSEL DE IMÁGENES Y DECORACIÓN -->
+    <section class="hero">
+        <div class="hero-carousel" id="heroCarousel">
+            <div class="hero-slide active" style="background-image: url('https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=1600&q=80');"></div>
+            <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1549007994-cb92caebd54b?auto=format&fit=crop&w=1600&q=80');"></div>
+            <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1600&q=80');"></div>
+        </div>
+
+        <div class="hero-overlay"></div>
+
+        <div class="hero-content">
+            <div class="peru-pill">
+                <span class="peru-flag-dot"></span> Sabores y marcas del Perú en tu hogar
+            </div>
+            <h1>Todo para tu despensa peruana en un solo lugar</h1>
+            <p>Quinua, ajíes tradicionales, dulces clásicos como Sublime y Doña Pepa, y productos de aseo directo a tu puerta.</p>
+            
+            <a href="#categoryFilters" class="hero-cta">
+                <i class="fas fa-store"></i> Explorar Catálogo
+            </a>
+
+            <!-- TARJETAS DESTACADAS -->
+            <div class="hero-cards">
+                <div class="hero-mini-card" onclick="irACategoria('abarrotes')">
+                    <img src="https://buenazo.cronosmedia.glr.pe/original/2020/08/18/5f3bfb817975753bdc05e6cc.jpg" alt="Abarrotes">
+                    <div>
+                        <h4>Abarrotes y Despensa</h4>
+                        <span>Quinua, kiwicha, arroz, menestras, ajíes y aceites</span>
+                    </div>
+                </div>
+                <div class="hero-mini-card" onclick="irACategoria('dulces')">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRvLMq4ytlPdLdNLbV7IzhMEDItVaB0FPZDzMwV7D-2bQ&s=10" alt="Dulces">
+                    <div>
+                        <h4>Dulces y Galletas</h4>
+                        <span>Sublime, Morochas, Casino, Chocotejas y King Kong</span>
+                    </div>
+                </div>
+                <div class="hero-mini-card" onclick="irACategoria('aseo')">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSthDVhreGBGr-37KIu3giN5A--LFoS6rOmq1cH2-UtLg&s=10" alt="Aseo">
+                    <div>
+                        <h4>Aseo y Limpieza</h4>
+                        <span>Bolívar, Sapolio, Suave, Aval, Dento y desinfectantes</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero-dots" id="heroDots">
+                <button class="hero-dot active" onclick="cambiarSlide(0)" aria-label="Imagen 1"></button>
+                <button class="hero-dot" onclick="cambiarSlide(1)" aria-label="Imagen 2"></button>
+                <button class="hero-dot" onclick="cambiarSlide(2)" aria-label="Imagen 3"></button>
+            </div>
+        </div>
+
+        <!-- ONDA DECORATIVA INFERIOR -->
+        <div class="hero-wave">
+            <svg viewBox="0 0 1440 70" preserveAspectRatio="none">
+                <path d="M0,35 C360,80 1080,-10 1440,35 L1440,70 L0,70 Z" fill="#f1f6f3"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- FRANJA DE BENEFICIOS DECORATIVA -->
+    <section class="benefits-strip">
+        <div class="benefit-item">
+            <div class="benefit-icon"><i class="fas fa-balance-scale"></i></div>
+            <div>
+                <strong>Peso Exacto</strong>
+                <span>Compra desde 250g hasta 5 kg</span>
+            </div>
+        </div>
+        <div class="benefit-item">
+            <div class="benefit-icon"><i class="fas fa-receipt"></i></div>
+            <div>
+                <strong>Boleta al Instante</strong>
+                <span>Comprobante digital listo para imprimir</span>
+            </div>
+        </div>
+        <div class="benefit-item">
+            <div class="benefit-icon"><i class="fas fa-qrcode"></i></div>
+            <div>
+                <strong>Pago Fácil y Seguro</strong>
+                <span>Yape, Plin, Tarjeta o Crédito</span>
+            </div>
+        </div>
+        <div class="benefit-item">
+            <div class="benefit-icon"><i class="fas fa-seedling"></i></div>
+            <div>
+                <strong>Calidad Garantizada</strong>
+                <span>Productos frescos seleccionados</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- FILTROS DE CATEGORÍAS -->
+    <section class="filters-section" id="categoryFilters">
+        <div class="category-pills">
+            <button class="cat-btn active" data-category="todos">Todos (124)</button>
+            <button class="cat-btn" data-category="abarrotes">Abarrotes y Despensa</button>
+            <button class="cat-btn" data-category="dulces">Dulces, Galletas y Golosinas</button>
+            <button class="cat-btn" data-category="aseo">Productos de Aseo y Limpieza</button>
+        </div>
+        <p class="catalog-status" id="catalogStatus">Mostrando 124 productos</p>
+    </section>
+
+    <!-- GRILLA DE PRODUCTOS -->
+    <main class="catalog-container">
+        <div class="products-grid" id="productsGrid"></div>
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div>
+                <h3><i class="fas fa-shopping-basket"></i> BODEGA - Joshuar y Adriano</h3>
+                <p>Tu bodega virtual con los mejores granos andinos, dulces peruanos y productos de limpieza.</p>
+            </div>
+            <div>
+                <h4>Atención y Pedidos</h4>
+                <p><i class="fab fa-whatsapp"></i> WhatsApp: +51 999 999 999</p>
+                <p><i class="fas fa-clock"></i> Lunes a Domingo: 7:00 AM - 10:00 PM</p>
+            </div>
+            <div>
+                <h4>Métodos de Pago</h4>
+                <p><i class="fas fa-mobile-alt"></i> Yape / Plin</p>
+                <p><i class="fas fa-credit-card"></i> Tarjetas y Línea de Crédito Bodega</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026 BODEGA - Joshuar y Adriano. Todos los derechos reservados.
+        </div>
+    </footer>
+
+    <!-- FONDO OSCURO Y MODAL DEL CARRITO -->
+    <div class="overlay" id="overlay"></div>
+    <aside class="cart-modal" id="cartModal">
+        <div class="cart-header">
+            <div class="cart-header-title">
+                <div class="cart-header-icon"><i class="fas fa-shopping-basket"></i></div>
+                <div>
+                    <h3>Tu Canasta</h3>
+                    <span class="cart-subtitle" id="cartSubtitle">0 productos seleccionados</span>
+                </div>
+            </div>
+            <div class="cart-header-actions">
+                <button class="clear-cart-btn" onclick="vaciarCarrito()" title="Vaciar canasta">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+                <button class="close-cart-btn" id="closeCartBtn">&times;</button>
+            </div>
+        </div>
+
+        <!-- RESUMEN RÁPIDO DE ENTREGA DEL CLIENTE EN EL CARRITO -->
+        <div class="cart-client-banner" id="cartClientBanner" onclick="abrirRegistro()" title="Clic para editar tus datos">
+            <i class="fas fa-map-marker-alt"></i>
+            <div id="cartClientInfo">Completa tu registro para la entrega</div>
+            <i class="fas fa-pen edit-mini-icon"></i>
+        </div>
+
+        <!-- BARRA DE PROGRESO PARA ENVÍO GRATIS -->
+        <div class="free-shipping-box" id="freeShippingBox">
+            <div class="shipping-text" id="shippingText">
+                <i class="fas fa-truck"></i> Agrega <strong>S/ 50.00</strong> para obtener <strong>envío gratis</strong>
+            </div>
+            <div class="shipping-bar-bg">
+                <div class="shipping-bar-fill" id="shippingBarFill" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <div class="cart-items" id="cartItems"></div>
+
+        <div class="cart-footer">
+            <!-- MÉTODOS DE PAGO -->
+            <div class="payment-section">
+                <label class="payment-label">Elige tu método de pago:</label>
+                <div class="payment-options-3">
+                    <button type="button" class="pay-opt active" id="optYapePlin" onclick="seleccionarPago('yape_plin')">
+                        <i class="fas fa-mobile-alt"></i> Yape/Plin
+                    </button>
+                    <button type="button" class="pay-opt" id="optTarjeta" onclick="seleccionarPago('tarjeta')">
+                        <i class="fas fa-credit-card"></i> Tarjeta
+                    </button>
+                    <button type="button" class="pay-opt" id="optCredito" onclick="seleccionarPago('credito')">
+                        <i class="fas fa-handshake"></i> Crédito
+                    </button>
+                </div>
+                <div class="payment-details" id="paymentDetailsBox">
+                    <strong><i class="fas fa-mobile-alt" style="color: #742384;"></i> Transferencia inmediata:</strong><br>
+                    Número Yape / Plin: <strong>999 999 999</strong> (BODEGA Joshuar y Adriano).<br>
+                    <span style="font-size: 0.74rem; color: #666;">Envía tu captura al confirmar por WhatsApp.</span>
+                </div>
+            </div>
+
+            <div class="cart-summary-lines">
+                <div class="summary-line">
+                    <span>Delivery estimado:</span>
+                    <strong id="shippingCostText" class="shipping-tag">S/ 0.00</strong>
+                </div>
+                <div class="cart-total-row">
+                    <span>Total a pagar:</span>
+                    <strong id="cartTotal">S/ 0.00</strong>
+                </div>
+            </div>
+
+            <button class="checkout-btn" onclick="finalizarCompra()">
+                <i class="fas fa-receipt"></i> Generar Boleta y Confirmar Pedido
+            </button>
+        </div>
+    </aside>
+
+    <!-- NOTIFICACIÓN FLOTANTE -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMsg">Producto agregado</span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
